@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAULTTALE — Вина, Проклятие и Умирающая Магия</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Raleway:wght@300;400;500;600&family=UnifrakturMaguntia&display=swap');
+
+        :root {
+            --bg-primary: #0a0c14;
+            --bg-secondary: #0f1219;
+            --bg-card: #12151f;
+            --bg-card-hover: #181c28;
+            --text-primary: #e8dcc8;
+            --text-secondary: #9e9484;
+            --text-muted: #6b6358;
+            --amber: #c4873b;
+            --amber-glow: #d4973b;
+            --amber-dim: #8a5f2a;
+            --gold: #b8943f;
+            --teal: #4a8b8c;
+            --teal-dim: #2d5a5b;
+            --teal-glow: #5aabad;
+            --crimson: #8b2d2d;
+            --crimson-glow: #a63a3a;
+            --green-dark: #2a3a2a;
+            --green-moss: #3d4f35;
+            --border-color: #2a2520;
+            --border-light: #3a3530;
+            --soul-compassion: #4ac4c4;
+            --soul-determination: #c43a3a;
+            --modal-bg: #12151f;
+            --modal-border: #2a2520;
+            --btn-bg: rgba(18, 21, 31, 0.6);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--amber-dim) var(--bg-primary);
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--amber-dim); border-radius: 4px; }
+
+        body {
+            font-family: 'Raleway', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        body.light-theme {
+            --bg-primary: #f0ebe0;
+            --bg-secondary: #e8e2d6;
+            --bg-card: #f5f0e6;
+            --bg-card-hover: #ede7db;
+            --text-primary: #2a2520;
+            --text-secondary: #5a5248;
+            --text-muted: #8a8070;
+            --border-color: #c8bfb0;
+            --border-light: #d8d0c2;
+            --modal-bg: #f5f0e6;
+            --modal-border: #c8bfb0;
+            --btn-bg: rgba(240, 235, 224, 0.8);
+        }
+
+        body.light-theme { background: var(--bg-primary); }
+        body.light-theme .nav.scrolled { background: rgba(240, 235, 224, 0.95); }
+        body.light-theme .hero-divider::before,
+        body.light-theme .section-divider::before,
+        body.light-theme .core-warning::before { background: var(--bg-primary); }
+        body.light-theme .modal-box { background: var(--modal-bg); border-color: var(--modal-border); }
+        body.light-theme .btn { background: var(--btn-bg); border-color: var(--border-color); color: var(--text-primary); }
+        body.light-theme .btn:hover { border-color: var(--amber); color: var(--amber); }
+        body.light-theme .audio-player { background: rgba(245, 240, 230, 0.95); border-color: var(--border-color); }
+        body.light-theme .audio-btn { border-color: var(--amber); color: var(--amber); }
+        body.light-theme .audio-player.collapsed { background: rgba(245, 240, 230, 0.95); }
+        body.light-theme .lore-card,
+        body.light-theme .guilt-entry,
+        body.light-theme .guilt-stat,
+        body.light-theme .timeline-content,
+        body.light-theme .char-card,
+        body.light-theme .location-card,
+        body.light-theme .soul-card,
+        body.light-theme .radio-block { background: var(--bg-card); border-color: var(--border-color); }
+        body.light-theme .lore-card:hover,
+        body.light-theme .char-card:hover,
+        body.light-theme .location-card:hover,
+        body.light-theme .soul-card:hover { background: var(--bg-card-hover); }
+        body.light-theme .core-warning { background: linear-gradient(135deg, rgba(200, 210, 190, 0.4), rgba(245, 240, 230, 0.8)); border-color: var(--green-moss); }
+        body.light-theme .guilt-bg { background: linear-gradient(180deg, var(--bg-primary) 0%, rgba(180, 80, 80, 0.05) 30%, rgba(180, 80, 80, 0.08) 50%, rgba(180, 80, 80, 0.05) 70%, var(--bg-primary) 100%); }
+        body.light-theme .guilt-entry { background: linear-gradient(135deg, var(--bg-card), rgba(180, 80, 80, 0.05)); }
+        body.light-theme .mobile-nav { background: rgba(240, 235, 224, 0.98); }
+        body.light-theme .easter-egg-char,
+        body.light-theme .easter-egg-popup { background: var(--bg-card); border-color: var(--border-color); }
+        body.light-theme .footer { border-top-color: var(--border-color); }
+        body.light-theme .char-card-sans:hover { border-color: var(--teal); }
+        body.light-theme .char-trait { border-color: var(--border-color); color: var(--text-muted); }
+        body.light-theme .char-trait.guilt { border-color: rgba(180, 80, 80, 0.3); color: var(--crimson-glow); }
+        body.light-theme .char-trait.magic { border-color: rgba(74, 139, 140, 0.3); color: var(--teal); }
+        body.light-theme .char-trait.soul { border-color: rgba(74, 196, 196, 0.3); color: var(--soul-compassion); }
+        body.light-theme .timeline-dot { border-color: var(--bg-primary); }
+        body.light-theme .modal-gaster .modal-box { background: linear-gradient(135deg, #e8e4dc, #f0ece4); border-color: rgba(100, 100, 120, 0.2); }
+
+        #particles-canvas, #leaves-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        #particles-canvas { z-index: 0; }
+        #leaves-canvas { z-index: 1; }
+
+        .modal-overlay { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; padding: 2rem; }
+        .modal-overlay.active { display: flex; animation: modalFadeIn 0.4s ease; }
+        @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-box { background: var(--modal-bg); border: 1px solid var(--modal-border); padding: 2.5rem; max-width: 550px; width: 100%; position: relative; animation: modalSlideIn 0.5s cubic-bezier(0.25,0.46,0.45,0.94); }
+        @keyframes modalSlideIn { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .modal-close { position: absolute; top: 1rem; right: 1.2rem; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; transition: color 0.3s ease; line-height: 1; }
+        .modal-close:hover { color: var(--amber); }
+        .modal-title { font-family: 'UnifrakturMaguntia', cursive; font-size: 1.5rem; color: var(--amber); margin-bottom: 1rem; }
+        .modal-text { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--text-secondary); line-height: 1.8; }
+
+        .modal-sans .modal-box { border-color: rgba(74, 139, 140, 0.3); }
+        .modal-sans .modal-title { color: var(--teal); }
+        .modal-sans .modal-text { font-family: 'Raleway', sans-serif; font-size: 0.9rem; }
+        .sans-face { font-size: 2rem; display: block; margin-bottom: 1rem; animation: sansLook 3s ease-in-out infinite; }
+        @keyframes sansLook { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-3px); } 60% { transform: translateX(3px); } }
+
+        .modal-gaster .modal-box { border-color: rgba(100,100,120,0.3); background: linear-gradient(135deg, #0a0a12, #0e0e18); }
+        .modal-gaster .modal-text { font-size: 1.3rem; text-align: center; letter-spacing: 2px; color: #8888aa; line-height: 2; word-break: break-word; }
+        .gaster-static { width: 100%; height: 2px; background: repeating-linear-gradient(90deg, #333 0px, #333 2px, transparent 2px, transparent 6px); margin: 1.5rem 0; opacity: 0.4; animation: staticFlicker 0.5s ease-in-out infinite; }
+        @keyframes staticFlicker { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.1; } }
+
+        .nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; transition: all 0.5s ease; background: transparent; }
+        .nav.scrolled { background: rgba(10,12,20,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); box-shadow: 0 4px 30px rgba(0,0,0,0.5); }
+        .nav-logo { font-family: 'UnifrakturMaguntia', cursive; font-size: 1.5rem; color: var(--amber); text-decoration: none; text-shadow: 0 0 20px rgba(196,135,59,0.3); letter-spacing: 2px; }
+        .nav-links { display: flex; gap: 1.5rem; list-style: none; align-items: center; }
+        .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; transition: all 0.3s ease; position: relative; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--amber); transition: width 0.3s ease; }
+        .nav-links a:hover { color: var(--amber); }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-toggle { display: none; flex-direction: column; cursor: pointer; gap: 5px; z-index: 1001; }
+        .nav-toggle span { width: 25px; height: 2px; background: var(--text-primary); transition: all 0.3s ease; }
+        .nav-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .nav-toggle.active span:nth-child(2) { opacity: 0; }
+        .nav-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        .theme-switch { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--text-muted); cursor: pointer; user-select: none; }
+        .theme-switch-track { width: 40px; height: 20px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; position: relative; transition: all 0.3s ease; }
+        .theme-switch-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--text-muted); position: absolute; top: 1px; left: 1px; transition: all 0.3s ease; }
+        .theme-switch.light-on .theme-switch-thumb { left: 21px; background: #e8d5a0; box-shadow: 0 0 8px rgba(232,213,160,0.5); }
+        .theme-switch.light-on .theme-switch-track { border-color: rgba(232,213,160,0.3); }
+
+        .audio-player { position: fixed; bottom: 2rem; right: 2rem; z-index: 999; background: rgba(18,21,31,0.95); border: 1px solid var(--border-color); border-radius: 12px; padding: 0.8rem 1.2rem; backdrop-filter: blur(10px); box-shadow: 0 8px 32px rgba(0,0,0,0.5); transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94); min-width: 280px; }
+        .audio-player:hover { border-color: var(--amber-dim); }
+        .audio-player.collapsed { min-width: unset; padding: 0.5rem; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+        .audio-player.collapsed .audio-main-row, .audio-player.collapsed .audio-controls-row, .audio-player.collapsed .audio-top-bar { display: none; }
+        .audio-player.collapsed .audio-expand-icon { display: flex; }
+        .audio-top-bar { display: flex; justify-content: flex-end; margin-bottom: 0.3rem; }
+        .audio-collapse-btn { background: none; border: none; color: var(--text-muted); font-size: 0.65rem; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; transition: color 0.3s ease; padding: 0; }
+        .audio-collapse-btn:hover { color: var(--amber); }
+        .audio-expand-icon { display: none; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--amber); cursor: pointer; }
+        .audio-main-row { display: flex; align-items: center; gap: 0.8rem; }
+        .audio-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--amber-dim); background: transparent; color: var(--amber); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: all 0.3s ease; flex-shrink: 0; }
+        .audio-btn:hover { background: rgba(196,135,59,0.15); box-shadow: 0 0 15px rgba(196,135,59,0.2); }
+        .audio-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+        .audio-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); }
+        .audio-title { font-size: 0.8rem; color: var(--text-secondary); font-family: 'Cormorant Garamond', serif; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .audio-track-num { font-size: 0.55rem; color: var(--text-muted); letter-spacing: 1px; margin-top: 2px; }
+        .audio-wave { display: flex; gap: 2px; align-items: center; height: 20px; flex-shrink: 0; }
+        .audio-wave span { width: 2px; background: var(--amber-dim); border-radius: 1px; }
+        .audio-wave.playing span { animation: waveAnim 0.8s ease-in-out infinite alternate; }
+        .audio-wave span:nth-child(1) { height: 4px; animation-delay: 0s; }
+        .audio-wave span:nth-child(2) { height: 8px; animation-delay: 0.1s; }
+        .audio-wave span:nth-child(3) { height: 12px; animation-delay: 0.2s; }
+        .audio-wave span:nth-child(4) { height: 6px; animation-delay: 0.3s; }
+        .audio-wave span:nth-child(5) { height: 10px; animation-delay: 0.15s; }
+        @keyframes waveAnim { from { height: 3px; } to { height: 16px; } }
+        .audio-controls-row { display: flex; align-items: center; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(42,37,32,0.5); }
+        .audio-controls-row .audio-tagline { flex: 1; font-size: 0.55rem; text-align: right; color: var(--text-muted); letter-spacing: 1px; font-style: italic; }
+
+        .hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 6rem 2rem 4rem; overflow: hidden; }
+        .hero-bg { position: absolute; inset: 0; z-index: 0; }
+        .hero-glow { position: absolute; bottom: 10%; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(196,135,59,0.08) 0%, rgba(196,135,59,0.03) 30%, transparent 70%); animation: coreGlow 6s ease-in-out infinite; pointer-events: none; }
+        @keyframes coreGlow { 0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); } 50% { opacity: 1; transform: translateX(-50%) scale(1.1); } }
+        .hero-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, var(--bg-primary) 80%); pointer-events: none; }
+        .hero-cracks { position: absolute; inset: 0; opacity: 0.1; pointer-events: none; }
+        .crack-line { position: absolute; background: var(--amber-dim); opacity: 0.3; }
+        .crack-1 { top: 20%; left: 15%; width: 120px; height: 1px; transform: rotate(35deg); }
+        .crack-2 { top: 40%; right: 20%; width: 80px; height: 1px; transform: rotate(-25deg); }
+        .crack-3 { bottom: 30%; left: 25%; width: 100px; height: 1px; transform: rotate(60deg); }
+        .hero-content { position: relative; z-index: 10; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .hero-rune { font-size: 0.7rem; letter-spacing: 12px; color: var(--amber-dim); margin-bottom: 2rem; text-transform: uppercase; opacity: 0.6; }
+        .hero-title { font-family: 'UnifrakturMaguntia', cursive; font-size: clamp(3rem,10vw,7rem); color: var(--text-primary); margin-bottom: 0.5rem; letter-spacing: 8px; text-shadow: 0 0 40px rgba(196,135,59,0.3), 0 0 80px rgba(196,135,59,0.1); animation: titleFlicker 8s ease-in-out infinite; }
+        .hero-title-clickable { cursor: pointer; transition: all 0.3s ease; display: inline-block; }
+        .hero-title-clickable:hover { text-shadow: 0 0 60px rgba(100,100,140,0.5), 0 0 100px rgba(100,100,140,0.2); }
+        .hero-title-clickable.used { cursor: default; }
+        .hero-title-clickable.used:hover { text-shadow: 0 0 40px rgba(196,135,59,0.3); }
+        .hero-title .fault { color: var(--crimson-glow); text-shadow: 0 0 30px rgba(166,58,58,0.4); position: relative; }
+        .hero-title .fault::after { content: ''; position: absolute; top: 50%; left: -5%; width: 110%; height: 2px; background: linear-gradient(90deg, transparent, var(--crimson-glow), transparent); opacity: 0; animation: faultGlitch 5s ease-in-out infinite; }
+        @keyframes faultGlitch { 0%, 90%, 100% { opacity: 0; } 92% { opacity: 0.8; transform: translateY(-2px); } 94% { opacity: 0; } 96% { opacity: 0.6; } 98% { opacity: 0; } }
+        @keyframes titleFlicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.92; } 52% { opacity: 1; } }
+        .glitch-text { position: relative; }
+        .glitch-text::before, .glitch-text::after { content: attr(data-text); position: absolute; top: 0; left: 0; opacity: 0; }
+        .glitch-text:hover::before { animation: glitch1 0.3s ease; color: var(--crimson-glow); opacity: 0.8; }
+        .glitch-text:hover::after { animation: glitch2 0.3s ease; color: var(--teal); opacity: 0.5; }
+        @keyframes glitch1 { 0% { clip-path: inset(20% 0 60% 0); transform: translate(-2px,0); } 50% { clip-path: inset(50% 0 10% 0); transform: translate(2px,0); } 100% { clip-path: inset(0 0 100% 0); transform: translate(0,0); } }
+        @keyframes glitch2 { 0% { clip-path: inset(60% 0 10% 0); transform: translate(2px,0); } 50% { clip-path: inset(10% 0 50% 0); transform: translate(-2px,0); } 100% { clip-path: inset(100% 0 0 0); transform: translate(0,0); } }
+
+        .hero-subtitle { font-family: 'Cormorant Garamond', serif; font-size: clamp(1rem,2.5vw,1.4rem); color: var(--text-secondary); font-weight: 300; font-style: italic; margin-bottom: 2rem; letter-spacing: 2px; }
+        .hero-divider { width: 200px; height: 1px; background: linear-gradient(90deg, transparent, var(--amber-dim), transparent); margin: 1.5rem auto; position: relative; }
+        .hero-divider::before { content: '◆'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: var(--amber-dim); font-size: 0.6rem; background: var(--bg-primary); padding: 0 0.5rem; }
+        .hero-quote { font-family: 'Cormorant Garamond', serif; font-size: clamp(0.95rem,2vw,1.15rem); color: var(--text-muted); max-width: 600px; margin: 0 auto 2.5rem; font-style: italic; line-height: 1.8; }
+        .hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+        .btn { padding: 0.8rem 2rem; border: 1px solid var(--border-color); background: var(--btn-bg); color: var(--text-primary); font-family: 'Raleway', sans-serif; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all 0.4s ease; text-decoration: none; position: relative; overflow: hidden; }
+        .btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(196,135,59,0.1), transparent); transition: left 0.5s ease; }
+        .btn:hover::before { left: 100%; }
+        .btn:hover { border-color: var(--amber-dim); color: var(--amber); }
+        .btn-primary { border-color: var(--amber-dim); color: var(--amber); }
+        .btn-primary:hover { background: rgba(196,135,59,0.15); }
+        .btn-danger { border-color: var(--crimson); color: var(--crimson-glow); }
+        .btn-danger:hover { border-color: var(--crimson-glow); background: rgba(139,45,45,0.1); }
+        .hero-scroll-indicator { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: var(--text-muted); font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; animation: scrollBounce 2s ease-in-out infinite; margin-top: 3rem; padding-bottom: 1rem; }
+        .scroll-arrow { width: 20px; height: 20px; border-right: 1px solid var(--amber-dim); border-bottom: 1px solid var(--amber-dim); transform: rotate(45deg); }
+        @keyframes scrollBounce { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(8px); opacity: 1; } }
+
+        .section { position: relative; z-index: 10; padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+        .section-wide { max-width: 1400px; }
+        .section-header { text-align: center; margin-bottom: 4rem; }
+        .section-label { font-size: 0.7rem; letter-spacing: 6px; text-transform: uppercase; color: var(--amber-dim); margin-bottom: 1rem; display: block; }
+        .section-title { font-family: 'UnifrakturMaguntia', cursive; font-size: clamp(2rem,5vw,3.5rem); color: var(--text-primary); margin-bottom: 1rem; text-shadow: 0 0 30px rgba(196,135,59,0.15); }
+        .section-divider { width: 120px; height: 1px; background: linear-gradient(90deg, transparent, var(--amber-dim), transparent); margin: 1.5rem auto; position: relative; }
+        .section-divider::before { content: '✦'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: var(--amber-dim); font-size: 0.5rem; background: var(--bg-primary); padding: 0 0.5rem; }
+        .section-intro { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--text-secondary); max-width: 700px; margin: 0 auto; text-align: center; font-style: italic; line-height: 1.8; }
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.25,0.46,0.45,0.94); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 0.1s; } .reveal-delay-2 { transition-delay: 0.2s; } .reveal-delay-3 { transition-delay: 0.3s; } .reveal-delay-4 { transition-delay: 0.4s; }
+
+        .lore-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+        .lore-card { background: linear-gradient(135deg, var(--bg-card), rgba(18,21,31,0.8)); border: 1px solid var(--border-color); padding: 2.5rem; position: relative; overflow: hidden; transition: all 0.4s ease; }
+        .lore-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: linear-gradient(180deg, var(--amber), transparent); opacity: 0.5; }
+        .lore-card::after { content: ''; position: absolute; top: 0; right: 0; width: 100%; height: 1px; background: linear-gradient(90deg, var(--amber-dim), transparent); opacity: 0.3; }
+        .lore-card:hover { border-color: var(--amber-dim); background: linear-gradient(135deg, var(--bg-card-hover), rgba(24,28,40,0.9)); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+        .lore-card-number { font-family: 'UnifrakturMaguntia', cursive; font-size: 3rem; color: var(--amber-dim); opacity: 0.15; position: absolute; top: 1rem; right: 1.5rem; }
+        .lore-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--amber); margin-bottom: 1rem; font-weight: 600; }
+        .lore-card p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.8; }
+        .lore-full { grid-column: 1 / -1; text-align: center; }
+        .lore-full p { max-width: 800px; margin: 0 auto; }
+
+        .core-section { position: relative; padding: 8rem 2rem; overflow: hidden; }
+        .core-bg-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 800px; height: 800px; background: radial-gradient(circle, rgba(196,135,59,0.06) 0%, transparent 60%); animation: coreGlow 8s ease-in-out infinite; pointer-events: none; }
+        .core-content { max-width: 900px; margin: 0 auto; text-align: center; position: relative; z-index: 10; }
+        .core-icon { width: 120px; height: 120px; margin: 0 auto 2rem; position: relative; display: flex; align-items: center; justify-content: center; }
+        .core-tree-icon { width: 100%; height: 100%; position: relative; z-index: 2; }
+        .core-tree-icon svg { width: 100%; height: 100%; }
+        .core-tree-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 160px; height: 160px; background: radial-gradient(circle, rgba(196,135,59,0.25) 0%, rgba(196,135,59,0.08) 40%, transparent 70%); border-radius: 50%; animation: coreGlow 4s ease-in-out infinite; z-index: 1; }
+        .core-description { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--text-primary); line-height: 2; margin-bottom: 2rem; }
+        .core-detail { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.8; margin-bottom: 1.5rem; }
+        .core-warning { background: linear-gradient(135deg, rgba(42,58,42,0.3), rgba(18,21,31,0.8)); border: 1px solid var(--green-moss); padding: 2rem; margin-top: 3rem; position: relative; }
+        .core-warning::before { content: '⚠'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--bg-primary); padding: 0 1rem; color: var(--amber); font-size: 1rem; }
+        .core-warning p { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--text-secondary); font-style: italic; text-align: center; line-height: 1.8; }
+
+        .guilt-section { position: relative; padding: 6rem 2rem; }
+        .guilt-bg { position: absolute; inset: 0; background: linear-gradient(180deg, var(--bg-primary) 0%, rgba(139,45,45,0.03) 30%, rgba(139,45,45,0.05) 50%, rgba(139,45,45,0.03) 70%, var(--bg-primary) 100%); pointer-events: none; }
+        .guilt-content { max-width: 1000px; margin: 0 auto; position: relative; z-index: 10; }
+        .guilt-chronicle { display: grid; gap: 2rem; margin-top: 3rem; }
+        .guilt-entry { background: linear-gradient(135deg, var(--bg-card), rgba(139,45,45,0.05)); border: 1px solid rgba(139,45,45,0.2); padding: 2rem 2.5rem; position: relative; overflow: hidden; transition: all 0.4s ease; }
+        .guilt-entry::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: linear-gradient(180deg, var(--crimson-glow), transparent); }
+        .guilt-entry:hover { border-color: rgba(139,45,45,0.4); box-shadow: 0 0 30px rgba(139,45,45,0.1); }
+        .guilt-entry-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--crimson-glow); margin-bottom: 0.8rem; font-weight: 600; }
+        .guilt-entry p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.8; }
+        .guilt-infographic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+        .guilt-stat { text-align: center; padding: 2rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-color); transition: all 0.3s ease; }
+        .guilt-stat:hover { border-color: var(--crimson); }
+        .guilt-stat-icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; animation: statPulse 3s ease-in-out infinite; }
+        @keyframes statPulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        .guilt-stat-label { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--crimson-glow); font-weight: 600; margin-bottom: 0.5rem; }
+        .guilt-stat-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.6; }
+
+        .timeline-section { padding: 6rem 2rem; }
+        .timeline { position: relative; max-width: 800px; margin: 3rem auto 0; }
+        .timeline::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 1px; height: 100%; background: linear-gradient(180deg, var(--amber-dim), var(--crimson), var(--teal-dim), var(--amber-dim)); }
+        .timeline-item { display: flex; margin-bottom: 3rem; position: relative; }
+        .timeline-item:nth-child(odd) { flex-direction: row; }
+        .timeline-item:nth-child(even) { flex-direction: row-reverse; }
+        .timeline-content { width: calc(50% - 30px); padding: 1.5rem; background: var(--bg-card); border: 1px solid var(--border-color); position: relative; transition: all 0.3s ease; }
+        .timeline-content:hover { border-color: var(--amber-dim); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+        .timeline-dot { position: absolute; top: 1.5rem; width: 12px; height: 12px; background: var(--amber); border: 2px solid var(--bg-primary); border-radius: 50%; z-index: 5; box-shadow: 0 0 10px rgba(196,135,59,0.4); }
+        .timeline-item:nth-child(odd) .timeline-dot { right: -6px; }
+        .timeline-item:nth-child(even) .timeline-dot { left: -6px; }
+        .timeline-item:nth-child(odd) .timeline-content { margin-right: 30px; }
+        .timeline-item:nth-child(even) .timeline-content { margin-left: 30px; }
+        .timeline-epoch { font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; color: var(--amber-dim); margin-bottom: 0.5rem; }
+        .timeline-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: 600; }
+        .timeline-desc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; }
+        .timeline-dot.crimson { background: var(--crimson-glow); box-shadow: 0 0 10px rgba(166,58,58,0.4); }
+        .timeline-dot.teal { background: var(--teal); box-shadow: 0 0 10px rgba(74,139,140,0.4); }
+
+        .characters-section { padding: 6rem 2rem; }
+        .characters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 2rem; margin-top: 3rem; }
+        .char-card { background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary)); border: 1px solid var(--border-color); overflow: hidden; transition: all 0.5s cubic-bezier(0.25,0.46,0.45,0.94); position: relative; cursor: default; }
+        .char-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--amber-dim), transparent); opacity: 0; transition: opacity 0.4s ease; }
+        .char-card:hover::before { opacity: 1; }
+        .char-card:hover { transform: translateY(-4px); border-color: var(--amber-dim); box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 30px rgba(196,135,59,0.05); }
+        .char-card-sans { cursor: pointer; }
+        .char-card-sans:hover { border-color: var(--teal-dim); box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 20px rgba(74,139,140,0.1); }
+        .char-card-sans::before { background: linear-gradient(90deg, transparent, var(--teal-dim), transparent) !important; }
+        .char-card-header { padding: 1.5rem 2rem 0; display: flex; justify-content: space-between; align-items: flex-start; }
+        .char-card-id { font-size: 0.6rem; letter-spacing: 4px; text-transform: uppercase; color: var(--text-muted); opacity: 0.5; }
+        .char-card-soul { width: 18px; height: 18px; position: relative; }
+        .char-card-soul::before { content: '♥'; font-size: 16px; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+        .char-card-soul.compassion::before { color: var(--soul-compassion); text-shadow: 0 0 10px rgba(74,196,196,0.5); }
+        .char-card-soul.determination::before { color: var(--soul-determination); text-shadow: 0 0 10px rgba(196,58,58,0.5); }
+        .char-card-soul.monster::before { content: '◇'; color: var(--text-muted); opacity: 0.4; }
+        .char-card-body { padding: 1.5rem 2rem 2rem; }
+        .char-card-name { font-family: 'UnifrakturMaguntia', cursive; font-size: 1.6rem; color: var(--text-primary); margin-bottom: 0.3rem; }
+        .char-card-role { font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; color: var(--amber); font-style: italic; margin-bottom: 1rem; letter-spacing: 1px; }
+        .char-card-divider { width: 40px; height: 1px; background: var(--border-light); margin-bottom: 1rem; }
+        .char-card-desc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.8; }
+        .char-card-traits { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+        .char-trait { padding: 0.25rem 0.75rem; border: 1px solid var(--border-color); font-size: 0.65rem; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+        .char-trait.guilt { border-color: rgba(139,45,45,0.3); color: var(--crimson-glow); }
+        .char-trait.magic { border-color: rgba(74,139,140,0.3); color: var(--teal); }
+        .char-trait.soul { border-color: rgba(74,196,196,0.3); color: var(--soul-compassion); }
+        .char-card-stamp { position: absolute; bottom: 1rem; right: 1rem; font-size: 0.55rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); opacity: 0.3; transform: rotate(-5deg); border: 1px solid currentColor; padding: 0.2rem 0.5rem; }
+        .char-card-quote { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.9rem; color: var(--text-muted); margin-top: 1rem; padding-left: 1rem; border-left: 2px solid var(--border-color); }
+        .char-card-gaster { opacity: 0.6; border-style: dotted; animation: gasterCardFlicker 4s ease-in-out infinite; }
+        .char-card-gaster:hover { opacity: 0.8; }
+        @keyframes gasterCardFlicker { 0%, 100% { opacity: 0.6; } 50% { opacity: 0.45; } 52% { opacity: 0.65; } }
+
+        .easter-egg { position: fixed; bottom: -60px; left: 3rem; z-index: 998; cursor: pointer; transition: all 0.5s ease; opacity: 0; }
+        .easter-egg.visible { bottom: 0; opacity: 1; }
+        .easter-egg-char { width: 40px; height: 40px; background: var(--bg-card); border: 1px solid var(--border-color); border-bottom: none; border-radius: 8px 8px 0 0; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; animation: temmieWiggle 2s ease-in-out infinite; }
+        @keyframes temmieWiggle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+        .easter-egg-popup { position: absolute; bottom: 50px; left: 0; background: var(--bg-card); border: 1px solid var(--amber-dim); padding: 1rem; width: 200px; border-radius: 8px; display: none; font-size: 0.75rem; color: var(--text-secondary); box-shadow: 0 8px 30px rgba(0,0,0,0.5); }
+        .easter-egg-popup.show { display: block; animation: popIn 0.3s ease; }
+        @keyframes popIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .locations-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+        .location-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 1.5rem; transition: all 0.4s ease; position: relative; overflow: hidden; }
+        .location-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--amber-dim), transparent); opacity: 0; transition: opacity 0.4s ease; }
+        .location-card:hover::after { opacity: 1; }
+        .location-card:hover { border-color: var(--amber-dim); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+        .location-icon { font-size: 2rem; margin-bottom: 1rem; display: block; }
+        .location-name { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--amber); margin-bottom: 0.5rem; font-weight: 600; }
+        .location-desc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; }
+
+        .souls-section { padding: 6rem 2rem; text-align: center; }
+        .souls-container { display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap; margin-top: 3rem; }
+        .soul-card { width: 300px; padding: 3rem 2rem; text-align: center; border: 1px solid var(--border-color); background: var(--bg-card); transition: all 0.5s ease; }
+        .soul-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+        .soul-icon { font-size: 3rem; margin-bottom: 1.5rem; display: block; animation: soulPulse 3s ease-in-out infinite; }
+        .soul-card.compassion .soul-icon { color: var(--soul-compassion); text-shadow: 0 0 20px rgba(74,196,196,0.4); }
+        .soul-card.compassion:hover { border-color: rgba(74,196,196,0.3); box-shadow: 0 12px 40px rgba(74,196,196,0.1); }
+        .soul-card.determination .soul-icon { color: var(--soul-determination); text-shadow: 0 0 20px rgba(196,58,58,0.4); }
+        .soul-card.determination:hover { border-color: rgba(196,58,58,0.3); box-shadow: 0 12px 40px rgba(196,58,58,0.1); }
+        @keyframes soulPulse { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.08); opacity: 1; } }
+        .soul-name { font-family: 'UnifrakturMaguntia', cursive; font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .soul-card.compassion .soul-name { color: var(--soul-compassion); }
+        .soul-card.determination .soul-name { color: var(--soul-determination); }
+        .soul-bearer { font-family: 'Cormorant Garamond', serif; font-size: 0.9rem; color: var(--text-muted); font-style: italic; margin-bottom: 1rem; }
+        .soul-desc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.8; }
+
+        .quotes-section { padding: 6rem 2rem; }
+        .quotes-container { max-width: 800px; margin: 0 auto; display: grid; gap: 3rem; }
+        .quote-block { text-align: center; padding: 3rem 2rem; position: relative; }
+        .quote-block::before { content: '«'; font-family: 'UnifrakturMaguntia', cursive; font-size: 4rem; color: var(--amber-dim); opacity: 0.15; position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
+        .quote-text { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.1rem,2.5vw,1.5rem); color: var(--text-primary); font-style: italic; line-height: 1.8; margin-bottom: 1rem; }
+        .quote-source { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--amber-dim); }
+        .quote-divider { width: 60px; height: 1px; background: var(--border-light); margin: 0 auto 1rem; }
+
+        .footer { position: relative; z-index: 10; padding: 4rem 2rem; text-align: center; border-top: 1px solid var(--border-color); margin-top: 2rem; }
+        .footer-tree { font-size: 2rem; display: inline-block; margin-bottom: 1.5rem; opacity: 0.3; }
+        .footer-title { font-family: 'UnifrakturMaguntia', cursive; font-size: 1.5rem; color: var(--amber-dim); margin-bottom: 0.5rem; letter-spacing: 4px; }
+        .footer-subtitle { font-family: 'Cormorant Garamond', serif; font-size: 0.9rem; color: var(--text-muted); font-style: italic; margin-bottom: 1.5rem; }
+        .footer-note { font-size: 0.7rem; color: var(--text-muted); opacity: 0.5; max-width: 500px; margin: 0 auto; line-height: 1.6; }
+        .footer-divider { width: 80px; height: 1px; background: var(--border-color); margin: 1.5rem auto; }
+        .footer-quote { font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; color: var(--text-muted); font-style: italic; }
+        .footer-author { margin-top: 2rem; font-family: 'Cormorant Garamond', serif; font-size: 0.9rem; color: var(--amber-dim); letter-spacing: 2px; }
+        .footer-author span { color: var(--amber); font-weight: 600; }
+
+        .radio-block { background: linear-gradient(135deg, var(--bg-card), rgba(18,21,31,0.9)); border: 1px solid var(--border-color); padding: 2rem; position: relative; overflow: hidden; }
+        .radio-block::before { content: '📻 ON AIR'; position: absolute; top: 0.8rem; right: 1rem; font-size: 0.55rem; letter-spacing: 3px; color: var(--crimson-glow); animation: onAirBlink 2s ease-in-out infinite; }
+        @keyframes onAirBlink { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        .radio-static-line { width: 100%; height: 1px; background: repeating-linear-gradient(90deg, var(--border-color) 0px, var(--border-color) 4px, transparent 4px, transparent 8px); margin: 1rem 0; opacity: 0.5; }
+
+        .mobile-nav { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(10,12,20,0.98); backdrop-filter: blur(20px); flex-direction: column; justify-content: center; align-items: center; gap: 2rem; }
+        .mobile-nav.active { display: flex; }
+        .mobile-nav a { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--text-secondary); text-decoration: none; transition: color 0.3s ease; }
+        .mobile-nav a:hover { color: var(--amber); }
+
+        @media (max-width: 900px) {
+            .nav-links { display: none; } .nav-toggle { display: flex; }
+            .lore-grid { grid-template-columns: 1fr; } .guilt-infographic { grid-template-columns: 1fr; }
+            .characters-grid { grid-template-columns: 1fr; }
+            .timeline::before { left: 20px; }
+            .timeline-item, .timeline-item:nth-child(odd), .timeline-item:nth-child(even) { flex-direction: column; padding-left: 50px; }
+            .timeline-content { width: 100%; }
+            .timeline-item:nth-child(odd) .timeline-content, .timeline-item:nth-child(even) .timeline-content { margin-left: 0; margin-right: 0; }
+            .timeline-dot { left: 14px !important; right: auto !important; top: 0; }
+            .locations-grid { grid-template-columns: 1fr; }
+            .souls-container { flex-direction: column; align-items: center; }
+            .audio-player { bottom: 1rem; right: 1rem; min-width: 260px; }
+            .audio-player.collapsed { min-width: unset; }
+        }
+        @media (max-width: 600px) {
+            .section { padding: 4rem 1.2rem; }
+            .hero-buttons { flex-direction: column; align-items: center; }
+            .btn { width: 100%; max-width: 280px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<canvas id="leaves-canvas"></canvas><!-- MODALS -->
+<div class="modal-overlay modal-sans" id="sansModal"><div class="modal-box"><button class="modal-close" onclick="closeModal('sansModal')">&times;</button><span class="sans-face">💀</span><h3 class="modal-title" style="color: var(--teal);">Санс</h3><p class="modal-text">Не помню что давал согласие на сбор данных...</p><div style="margin-top: 1rem; font-size: 0.7rem; color: var(--text-muted); font-style: italic;">* Санс смотрит на вас с подозрением. В его глазнице мерцает тусклый янтарный огонёк.</div></div></div>
+
+<div class="modal-overlay modal-gaster" id="gasterModal"><div class="modal-box"><button class="modal-close" onclick="closeGasterModal()">&times;</button><div class="gaster-static"></div><p class="modal-text">⚐︎♒︎ ♒︎♏︎●︎●︎□︎ ❍︎♋︎■︎📪︎ ✋︎ ♒︎♋︎❖︎♏︎■︎🕯︎⧫︎ ⬧︎♏︎♏︎■︎ ●︎♓︎❖︎♓︎■︎♑︎ ◻︎♏︎□︎◻︎●︎♏︎ □︎❒︎ ❍︎□︎■︎⬧︎⧫︎♏︎❒︎⬧︎ ♐︎□︎❒︎ ♋︎ ●︎□︎■︎♑︎ ⧫︎♓︎❍︎♏︎ ⬧︎♓︎■︎♍︎♏︎ ⧫︎♒︎♋︎⧫︎ ⬥︎♋︎❒︎📪︎ ♓︎⧫︎ ⬧︎♏︎♏︎❍︎⬧︎ ⍓︎□︎◆︎ ♐︎□︎◆︎■︎♎︎ ❍︎♏︎📪︎ ⬥︎♏︎●︎●︎📪︎ ✋︎ ♒︎□︎◻︎♏︎ ⬥︎♏︎ ❍︎♏︎♏︎⧫︎ ♋︎♑︎♋︎♓︎■︎📬︎</p><div class="gaster-static"></div><div style="margin-top: 1rem; text-align: center; font-size: 0.65rem; color: var(--text-muted); letter-spacing: 3px;">✋︎⧫︎🕯︎⬧︎ ❒︎◆︎♎︎♏︎ ⧫︎□︎ ⧫︎♋︎●︎🙵 ♋︎♌︎□︎◆︎⧫︎ ⬧︎□︎❍︎♏︎□︎■︎♏︎ ⬥︎♒︎□︎🕯︎⬧︎ ●︎♓︎⬧︎⧫︎♏︎■︎♓︎■︎♑︎📬︎</div></div></div>
+
+<!-- NAV -->
+<nav class="nav" id="mainNav"><a href="#hero" class="nav-logo">Faulttale</a><ul class="nav-links"><li><a href="#lore">Хроника</a></li><li><a href="#core">Ядро</a></li><li><a href="#guilt">Вина</a></li><li><a href="#timeline">Летопись</a></li><li><a href="#characters">Персонажи</a></li><li><a href="#locations">Локации</a></li><li><a href="#souls">Души</a></li><li><div class="theme-switch" id="themeSwitch" title="Включить светлую тему"><span>🌑</span><div class="theme-switch-track"><div class="theme-switch-thumb"></div></div><span>☀</span></div></li></ul><div class="nav-toggle" id="navToggle"><span></span><span></span><span></span></div></nav>
+<div class="mobile-nav" id="mobileNav"><a href="#lore" onclick="closeMobileNav()">Хроника</a><a href="#core" onclick="closeMobileNav()">Ядро</a><a href="#guilt" onclick="closeMobileNav()">Вина</a><a href="#timeline" onclick="closeMobileNav()">Летопись</a><a href="#characters" onclick="closeMobileNav()">Персонажи</a><a href="#locations" onclick="closeMobileNav()">Локации</a><a href="#souls" onclick="closeMobileNav()">Души</a></div>
+
+<!-- HERO -->
+<section class="hero" id="hero"><div class="hero-bg"><div class="hero-glow"></div><div class="hero-vignette"></div><div class="hero-cracks"><div class="crack-line crack-1"></div><div class="crack-line crack-2"></div><div class="crack-line crack-3"></div></div></div><div class="hero-content"><div class="hero-rune">✦ фанатская альтернативная вселенная ✦</div><h1 class="hero-title"><span class="hero-title-clickable" id="gasterTrigger" title="..."><span class="fault glitch-text" data-text="Fault">Fault</span>tale</span></h1><p class="hero-subtitle">Мрачная AU о вине, проклятии и умирающей магии</p><div class="hero-divider"></div><p class="hero-quote">«Они выиграли войну. Они запечатали своих врагов под землёй.<br>Но цена победы оказалась страшнее любого поражения.»</p><div class="hero-buttons"><a href="#lore" class="btn btn-primary">История мира</a><a href="#characters" class="btn">Персонажи</a><a href="#guilt" class="btn btn-danger">Проклятие Вина</a></div></div><div class="hero-scroll-indicator"><span>Листайте</span><div class="scroll-arrow"></div></div></section>
+
+<!-- LORE -->
+<section class="section" id="lore"><div class="section-header reveal"><span class="section-label">Глава I</span><h2 class="section-title">Хроника Мира</h2><div class="section-divider"></div><p class="section-intro">Из записей Королевского архива. Фрагменты истории, сохранённые на потемневших от времени свитках.</p></div><div class="lore-grid"><div class="lore-card reveal reveal-delay-1"><span class="lore-card-number">I</span><h3>Эпоха Сосуществования</h3><p>Когда-то давным-давно Землёй правили два народа: люди и монстры. Их жизни переплетались, как корни древних деревьев. Магия текла свободно — и те, кто обладал даром, были среди обоих народов. Но равновесие не вечно.</p></div><div class="lore-card reveal reveal-delay-2"><span class="lore-card-number">II</span><h3>Великая Война</h3><p>Причины войны затерялись в глубине столетий. Одни говорят — жадность. Другие — страх. Люди и монстры сошлись в жестокой битве за право определять будущее мира. Война была беспощадной, и обе стороны несли невосполнимые потери.</p></div><div class="lore-card reveal reveal-delay-3"><span class="lore-card-number">III</span><h3>Победа Монстров</h3><p>Монстры оказались сильнее. Их магия — древнее, их единство — крепче. Люди были повержены. Но победители не стали уничтожать побеждённых. Вместо этого они приняли решение, которое определило судьбу обоих народов навечно.</p></div><div class="lore-card reveal reveal-delay-4"><span class="lore-card-number">IV</span><h3>Барьер и Заточение</h3><p>С помощью семи душ величайших магов человечества монстры создали нерушимый магический Барьер и запечатали людей глубоко под землёй. Семь душ — семь печатей. Казалось, война окончена. Казалось, наступил мир.</p></div><div class="lore-card lore-full reveal"><span class="lore-card-number">V</span><h3>Проклятие</h3><p>Но перед тем как тьма подземелий поглотила их, люди произнесли последние слова — страшное, древнее заклинание. Проклятие, вложенное в сами кости земли: <em>«Если монстр уничтожит человека — он будет страдать»</em>. Монстры не придали этому значения. Они ещё не знали, какой ценой обернётся каждая пролитая человеческая кровь. Впоследствии они назовут это проклятие коротким, тяжёлым словом — <strong>Вина</strong>.</p></div></div></section>
+
+<!-- CORE -->
+<section class="core-section" id="core"><div class="core-bg-glow"></div><div class="core-content"><div class="section-header reveal"><span class="section-label">Глава II</span><h2 class="section-title">Великое Древо «Ядро»</h2><div class="section-divider"></div></div><div class="core-icon reveal"><div class="core-tree-glow"></div><div class="core-tree-icon"><svg viewBox="0 0 100 100" fill="none"><path d="M50 90 L50 45" stroke="#c4873b" stroke-width="2" opacity="0.6"/><path d="M50 45 Q30 30 25 15" stroke="#c4873b" stroke-width="1.5" opacity="0.4" fill="none"/><path d="M50 45 Q70 30 75 15" stroke="#c4873b" stroke-width="1.5" opacity="0.4" fill="none"/><path d="M50 55 Q35 45 20 35" stroke="#c4873b" stroke-width="1" opacity="0.3" fill="none"/><path d="M50 55 Q65 45 80 35" stroke="#c4873b" stroke-width="1" opacity="0.3" fill="none"/><path d="M50 65 Q40 58 25 50" stroke="#c4873b" stroke-width="1" opacity="0.2" fill="none"/><path d="M50 65 Q60 58 75 50" stroke="#c4873b" stroke-width="1" opacity="0.2" fill="none"/><circle cx="50" cy="42" r="3" fill="#c4873b" opacity="0.4"/><circle cx="50" cy="42" r="8" fill="none" stroke="#c4873b" stroke-width="0.5" opacity="0.2"/><path d="M50 90 Q40 95 30 98" stroke="#3d4f35" stroke-width="1" opacity="0.3" fill="none"/><path d="M50 90 Q60 95 70 98" stroke="#3d4f35" stroke-width="1" opacity="0.3" fill="none"/></svg></div></div><p class="core-description reveal">На поверхности магия рассеивалась, словно утренний туман. Без постоянного источника силы монстры начали слабеть, их тела бледнели, голоса стихали.</p><p class="core-detail reveal">Тогда великий королевский учёный — имя его истёрлось со страниц летописей — создал особые семена, способные взращивать деревья, собирающие и концентрирующие рассеянную магию. Десятки семян были посажены в разных уголках мира. Ни одно не взошло.</p><p class="core-detail reveal">Кроме одного.</p><p class="core-description reveal">Из единственного проросшего семени выросло исполинское дерево, которое монстры назвали <strong>«Ядро»</strong>. Его ветви тянутся к небу, а корни уходят глубоко в землю, собирая магию из самых основ мира. Ядро стало сердцем цивилизации монстров — источником жизни, тепла и силы.</p><div class="core-warning reveal"><p>Но у дара есть цена. Ядро не создаёт магию — оно вытягивает её из окружающего мира. Всё, что растёт рядом с ним, увядает. Листья желтеют, не успев позеленеть. Деревья стоят голые, словно замершие в вечной осени. Трава сухая и ломкая. Тусклый янтарный свет Ядра — единственное, что согревает эту обескровленную землю.</p></div></div></section>
+
+<!-- GUILT -->
+<section class="guilt-section" id="guilt"><div class="guilt-bg"></div><div class="guilt-content"><div class="section-header reveal"><span class="section-label">Глава III</span><h2 class="section-title">Проклятие «Вина»</h2><div class="section-divider"></div><p class="section-intro">Из секретных записей Королевского архива. Доступ ограничен приказом Его Величества.</p></div><div class="guilt-chronicle"><div class="guilt-entry reveal"><h3 class="guilt-entry-title">Природа проклятия</h3><p>Каждый убитый монстром человек не исчезает бесследно. Его боль, его страх, его последний вздох — всё это обрушивается на убийцу. Вина проникает в саму душу монстра, селится в ней, как яд, и медленно разрушает изнутри. Тело слабеет. Магия угасает. Воспоминания о содеянном становятся невыносимыми.</p></div><div class="guilt-entry reveal"><h3 class="guilt-entry-title">Приказ Короля</h3><p>Когда трещина в Барьере стала достаточно широкой, первые люди начали выбираться на поверхность. Король Азгор, опасаясь за безопасность своего народа, издал страшный указ: уничтожать всех людей, вышедших из-под земли. Королевская стража исполнила приказ. И за это заплатила невообразимую цену.</p></div><div class="guilt-entry reveal"><h3 class="guilt-entry-title">Последствия</h3><p>На плечи монстров обрушилась тяжесть, которую невозможно сбросить. Каждый страж, каждый воин, каждый, кто поднял руку на человека — теперь несёт в себе Вину. Сам Азгор, на чьей совести стоит приказ, пострадал сильнее всех. Его тело почти полностью лишилось сил. Великий король монстров не может подняться со своего трона у корней Ядра. Он сидит там день за днём, ночь за ночью — сломленный, но всё ещё живой.</p></div><div class="guilt-entry reveal"><h3 class="guilt-entry-title">Болезнь народа</h3><p>Вина — не просто наказание для тех, кто убивал. Она стала болезнью всего народа. Монстры видят, как их защитники, их герои — медленно разрушаются. Каждое движение Андайн даётся ей с мучительной болью. Санс скрывает свои страдания за цинизмом и усталой иронией. Проклятие разъедает цивилизацию монстров изнутри, и никто пока не нашёл лекарства.</p></div></div><div class="guilt-infographic reveal"><div class="guilt-stat"><span class="guilt-stat-icon">👑</span><div class="guilt-stat-label">Король Азгор</div><div class="guilt-stat-desc">Не может покинуть трон. Сила почти полностью иссякла. Вина за приказ разрушает его тело.</div></div><div class="guilt-stat"><span class="guilt-stat-icon">⚔️</span><div class="guilt-stat-label">Королевская Стража</div><div class="guilt-stat-desc">Каждый член стражи, исполнивший приказ, поражён Виной. Боль стала их постоянным спутником.</div></div><div class="guilt-stat"><span class="guilt-stat-icon">🩸</span><div class="guilt-stat-label">Весь Народ</div><div class="guilt-stat-desc">Монстры слабеют. Нехватка магии и груз Вины медленно уничтожают цивилизацию.</div></div></div></div></section>
+
+<!-- TIMELINE -->
+<section class="section timeline-section" id="timeline"><div class="section-header reveal"><span class="section-label">Глава IV</span><h2 class="section-title">Летопись Эпох</h2><div class="section-divider"></div><p class="section-intro">Хронология ключевых событий, определивших судьбу двух народов.</p></div><div class="timeline"><div class="timeline-item reveal"><div class="timeline-content"><div class="timeline-dot"></div><div class="timeline-epoch">Эпоха Рассвета</div><h3 class="timeline-title">Сосуществование</h3><p class="timeline-desc">Люди и монстры живут на поверхности Земли. Магия доступна обоим народам. Мир хрупок, но ещё цел.</p></div></div><div class="timeline-item reveal"><div class="timeline-content"><div class="timeline-dot crimson"></div><div class="timeline-epoch">Эпоха Крови</div><h3 class="timeline-title">Великая Война</h3><p class="timeline-desc">Конфликт между людьми и монстрами перерастает в полномасштабную войну. Магия становится оружием. Земля пропитывается кровью.</p></div></div><div class="timeline-item reveal"><div class="timeline-content"><div class="timeline-dot"></div><div class="timeline-epoch">Перелом</div><h3 class="timeline-title">Победа монстров</h3><p class="timeline-desc">Монстры одерживают решающую победу. Человечество повержено, но не уничтожено.</p></div></div><div class="timeline-item reveal"><div class="timeline-content"><div class="timeline-dot teal"></div><div class="timeline-epoch">Эпоха Печати</div><h3 class="timeline-title">Создание Барьера</h3><p class="timeline-desc">Семь душ сильнейших человеческих магов используются для создания Барьера. Люди запечатаны под землёй.</p></div></div><div class="timeline-item reveal"><div class="timeline-content"><div class="timeline-dot crimson"></div><div class="timeline-epoch">Последние слова</div><h3 class="timeline-title">Проклятие людей</h3><p class="timeline-desc">Перед заточением люди накладывают страшное проклятие: убийство человека обрекает монстра на вечные страдания. Монстры позже назовут это «Виной».</p></div></div><div class="timeline-item reveal"><div class="timeline-content"><div class="timeline-dot teal"></div><div class="timeline-epoch">Эпоха Увядания</div><h3 class="timeline-title">Нехватка магии</h3><p class="timeline-desc">На поверхности магии оказывается недостаточно. Монстры слабеют. Учёный создаёт семена. Вырастает единственное Великое Древо — «Ядро».</p></div></div><div class="timeline-item reveal"><div class="timeline-content"><div class="timeline-dot"></div><div class="timeline-epoch">Трещина</div><h3 class="timeline-title">Ослабление Барьера</h3><p class="timeline-desc">Души магов начинают сопротивляться. Барьер даёт трещину. Пройти через неё может только душа, достаточно стойкая, чтобы выдержать переход.</p></div></div><div class="timeline-item reveal"><div class="timeline-content"><div class="timeline-dot crimson"></div><div class="timeline-epoch">Эпоха Крови II</div><h3 class="timeline-title">Приказ Азгора</h3><p class="timeline-desc">Первые люди выходят на поверхность. Азгор приказывает уничтожать всех. Стража исполняет. Вина обрушивается на монстров с невиданной силой.</p></div></div><div class="timeline-item reveal"><div class="timeline-content"><div class="timeline-dot"></div><div class="timeline-epoch">Подземелье</div><h3 class="timeline-title">Адаптация людей</h3><p class="timeline-desc">Запертые под землёй люди строят города, развивают технологии. Они почти полностью отказываются от активного использования магии, заменяя её наукой и инженерией.</p></div></div><div class="timeline-item reveal"><div class="timeline-content"><div class="timeline-dot crimson"></div><div class="timeline-epoch">Первый Выход</div><h3 class="timeline-title">Чара</h3><p class="timeline-desc">Человек с душой Решимости проходит через трещину в Барьере. Чара принимает облик монстра и скрывается среди них, подружившись с Азриелем — сыном короля.</p></div></div><div class="timeline-item reveal"><div class="timeline-content"><div class="timeline-dot teal"></div><div class="timeline-epoch">Настоящее</div><h3 class="timeline-title">Ева</h3><p class="timeline-desc">Спустя годы через трещину проходит Ева — душа Сочувствия. Она не бежит и не прячется. Она приходит, чтобы помочь монстрам избавиться от проклятия. Так начинается история Faulttale.</p></div></div></div></section>
+
+<!-- CHARACTERS -->
+<section class="section section-wide characters-section" id="characters"><div class="section-header reveal"><span class="section-label">Глава V</span><h2 class="section-title">Персонажи</h2><div class="section-divider"></div><p class="section-intro">Досье из Королевского архива и записи очевидцев. Некоторые страницы повреждены.</p></div><div class="characters-grid">
+<div class="char-card reveal"><div class="char-card-header"><span class="char-card-id">Досье №—001</span><div class="char-card-soul compassion"></div></div><div class="char-card-body"><h3 class="char-card-name">Ева</h3><div class="char-card-role">Последний человек, вышедший из-за Барьера</div><div class="char-card-divider"></div><p class="char-card-desc">Душа Сочувствия. Жила в одном из районов подземного города людей. Когда узнала о страданиях монстров, не смогла остаться в стороне. Её душа на первый взгляд кажется мягкой, почти хрупкой — но это обманчивое впечатление. Сочувствие Евы — одна из сильнейших сил в этом мире. Она способна понять боль и скорбь каждого монстра, и это делает её либо спасительницей, либо мишенью.</p><div class="char-card-traits"><span class="char-trait soul">Сочувствие</span><span class="char-trait">Человек</span><span class="char-trait magic">Стойкая душа</span></div><div class="char-card-quote">«Мне не нужно оружие. Мне нужно, чтобы они позволили мне помочь.»</div></div><span class="char-card-stamp">Действующее лицо</span></div>
+<div class="char-card reveal"><div class="char-card-header"><span class="char-card-id">Досье №—002</span><div class="char-card-soul determination"></div></div><div class="char-card-body"><h3 class="char-card-name">Чара</h3><div class="char-card-role">Предпоследний человек, вышедший из-за Барьера</div><div class="char-card-divider"></div><p class="char-card-desc">Душа Решимости. Прошла через трещину раньше Евы. Притворяется монстром — и делает это настолько убедительно, что никто не подозревает правды. Живёт среди монстров, дружит с Азриелем — сыном короля. Скрывает своё человеческое происхождение под слоями лжи и осторожности. Что движет Чарой — страх, расчёт или нечто иное — знает только она сама.</p><div class="char-card-traits"><span class="char-trait" style="border-color: rgba(196,58,58,0.3); color: var(--soul-determination);">Решимость</span><span class="char-trait">Человек</span><span class="char-trait">Маскировка</span></div><div class="char-card-quote">«Если они узнают, кто я — мне конец. Если не узнают — я смогу всё изменить.»</div></div><span class="char-card-stamp">Засекречено</span></div>
+<div class="char-card reveal"><div class="char-card-header"><span class="char-card-id">Досье №—003</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name">Азриель</h3><div class="char-card-role">Наследник престола, сын Азгора и Ториель</div><div class="char-card-divider"></div><p class="char-card-desc">Молодой принц, росший в тени умирающего Древа и больного отца. Настороженно относится к людям — его воспитали в страхе перед ними. Но в глубине души он добр. Дружит с Чарой, не подозревая, что его лучший друг — человек. Этот внутренний конфликт между воспитанным недоверием и врождённой добротой определяет каждый его шаг.</p><div class="char-card-traits"><span class="char-trait">Монстр</span><span class="char-trait magic">Наследник</span><span class="char-trait">Внутренний конфликт</span></div><div class="char-card-quote">«Отец говорит, что людям нельзя верить. Но... почему тогда мне так легко рядом с тобой?»</div></div></div>
+<div class="char-card reveal"><div class="char-card-header"><span class="char-card-id">Досье №—004</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name">Азгор</h3><div class="char-card-role">Король монстров. Прикованный к трону у Ядра</div><div class="char-card-divider"></div><p class="char-card-desc">Когда-то — могущественный правитель, чей голос гремел на полях сражений. Теперь — тень самого себя. Его приказ уничтожать всех людей, выходящих из-под Барьера, обрушил на него невообразимую тяжесть Вины. Тело короля почти полностью лишилось сил. Он не может покинуть свой трон у корней Великого Древа. Величественный. Сломленный. Живой — но едва.</p><div class="char-card-traits"><span class="char-trait guilt">Поражён Виной</span><span class="char-trait">Король</span><span class="char-trait">Неподвижен</span></div><div class="char-card-quote">«Я хотел защитить свой народ. Вместо этого я проклял его.»</div></div><span class="char-card-stamp">Критическое состояние</span></div>
+<div class="char-card reveal"><div class="char-card-header"><span class="char-card-id">Досье №—005</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name">Ториель</h3><div class="char-card-role">Королева монстров, мать Азриеля</div><div class="char-card-divider"></div><p class="char-card-desc">Жена Азгора. Мать Азриеля. Ненавидит людей — не за войну, а за проклятие, которое отняло у неё мужа. Она видит, как Азгор угасает день за днём, и эта боль превратилась в холодную, тихую ярость. Живёт с Азриелем в доме недалеко от Ядра. Строгая, заботливая, глубоко печальная — женщина, которая потеряла почти всё и держится ради сына.</p><div class="char-card-traits"><span class="char-trait">Королева</span><span class="char-trait">Мать</span><span class="char-trait guilt">Скорбь</span></div><div class="char-card-quote">«Я не позволю людям забрать ещё кого-то из моей семьи.»</div></div></div>
+<div class="char-card char-card-sans reveal" id="sansCard" onclick="openModal('sansModal')"><div class="char-card-header"><span class="char-card-id">Досье №—006</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name">Санс</h3><div class="char-card-role">Член Королевской стражи</div><div class="char-card-divider"></div><p class="char-card-desc">Усталый. Опасный. Саркастичный. Надломленный. Санс исполнял приказы короля и убивал людей, вышедших из-за Барьера. Теперь он несёт Вину в каждой кости своего тела. Он скрывает свои страдания за сухим юмором и напускным безразличием. Но больше всего на свете он боится одного: что его брат Папирус когда-нибудь окажется в такой же ситуации.</p><div class="char-card-traits"><span class="char-trait guilt">Поражён Виной</span><span class="char-trait">Стражник</span><span class="char-trait">Защитник брата</span></div><div class="char-card-quote">«Знаешь, что хуже смерти? Помнить каждое лицо.»</div></div><span class="char-card-stamp">Под наблюдением</span></div>
+<div class="char-card reveal"><div class="char-card-header"><span class="char-card-id">Досье №—007</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name">Папирус</h3><div class="char-card-role">Член Королевской стражи</div><div class="char-card-divider"></div><p class="char-card-desc">Младший брат Санса и единственный по-настоящему светлый персонаж в этом мире. Ни разу не видел человека — Санс оберегает его от этого всеми силами. Не испытывает настоящей ненависти к людям, только повторяет то, чему учили. Наивный, добрый, шумный — яркий контраст всему мраку вокруг. Возможно, именно в его чистоте кроется надежда.</p><div class="char-card-traits"><span class="char-trait">Стражник</span><span class="char-trait magic">Чист от Вины</span><span class="char-trait">Наивный</span></div><div class="char-card-quote">«Когда-нибудь я стану великим стражем! И тогда... тогда всё станет лучше, правда?»</div></div></div>
+<div class="char-card reveal"><div class="char-card-header"><span class="char-card-id">Досье №—008</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name">Андайн</h3><div class="char-card-role">Глава Королевской стражи</div><div class="char-card-divider"></div><p class="char-card-desc">Всем сердцем ненавидит людей. Каждое движение — борьба с мучительной болью, которую приносит ей Вина. Но Андайн не ломается. Она стискивает зубы, берёт копьё и продолжает служить. Сильная, яростная, несгибаемая — она отказывается признать, что проклятие может её победить. Но с каждым днём ей всё сложнее это скрывать.</p><div class="char-card-traits"><span class="char-trait guilt">Тяжело поражена Виной</span><span class="char-trait">Глава стражи</span><span class="char-trait">Несгибаемая</span></div><div class="char-card-quote">«Больно? Конечно, больно. Но я не дам им увидеть это.»</div></div><span class="char-card-stamp">Боевое состояние</span></div>
+<div class="char-card reveal"><div class="char-card-header"><span class="char-card-id">Досье №—009</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name">Альфис</h3><div class="char-card-role">Королевский учёный</div><div class="char-card-divider"></div><p class="char-card-desc">Поддерживает жизнедеятельность Ядра и изучает природу Вины. Каждый день она пытается найти лекарство — и каждый день терпит неудачу. Умная, тревожная, измученная грузом ответственности. На ней держится технологическая основа цивилизации монстров, но она чувствует, что время уходит быстрее, чем она может работать.</p><div class="char-card-traits"><span class="char-trait magic">Учёный</span><span class="char-trait">Хранитель Ядра</span><span class="char-trait">Исследователь Вины</span></div><div class="char-card-quote">«Я перепробовала всё. Почти всё. Должен быть способ... должен быть.»</div></div></div>
+<div class="char-card radio-block reveal"><div class="char-card-header"><span class="char-card-id">Досье №—010 · Частота 87.5 FM</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name">Меттатон</h3><div class="char-card-role">Радиоведущий. Голос города</div><div class="char-card-divider"></div><div class="radio-static-line"></div><p class="char-card-desc">Почти не выходит из своей студии. Не хочет иметь дел с людьми — и, кажется, не особо хочет иметь дел с кем-либо вообще. Но его голос звучит по всему городу: из динамиков на площадях, из приёмников в домах, из старых колонок в баре Грилби. Меттатон ведёт новости, включает музыку и иногда — совсем редко — говорит что-то настоящее.</p><div class="radio-static-line"></div><div class="char-card-traits"><span class="char-trait">Затворник</span><span class="char-trait">Радиовещание</span><span class="char-trait">Голос города</span></div><div class="char-card-quote">«Добрый вечер, дорогие слушатели. За окном — вечная осень. Как обычно.»</div></div></div>
+<div class="char-card reveal"><div class="char-card-header"><span class="char-card-id">Досье №—011</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name">Грилби</h3><div class="char-card-role">Владелец бара. Живой огонь</div><div class="char-card-divider"></div><p class="char-card-desc">Грилби — пламя, принявшее форму. Он страдает от нехватки магии сильнее других, потому что сам является живым огнём. Без достаточного количества магии он просто погаснет. Поэтому вынужден находиться ближе к Ядру. Готовит лучший кленовый сироп во всём городе. У него есть конкурент — Маффет, и их тихое соперничество стало одной из немногих обычных вещей в этом необычном мире.</p><div class="char-card-traits"><span class="char-trait magic">Зависим от магии</span><span class="char-trait">Владелец бара</span><span class="char-trait">Живое пламя</span></div><div class="char-card-quote">«...» <em style="font-size: 0.75rem; color: var(--text-muted);">Грилби молчит. Но его огонь горит чуть ярче, когда в бар заходит кто-то знакомый.</em></div></div></div>
+<div class="char-card reveal"><div class="char-card-header"><span class="char-card-id">Досье №—012</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name">Маффет</h3><div class="char-card-role">Владелица сети пекарен и кафе</div><div class="char-card-divider"></div><p class="char-card-desc">Харизматичная, опасная и слегка ироничная. Маффет управляет целой сетью пекарен, разбросанных по городу. Её выпечка пользуется огромной популярностью. Те, кто знает — стараются не думать о том, что иногда она добавляет в свои изделия молотые человеческие души. Маффет улыбается. Маффет всегда улыбается.</p><div class="char-card-traits"><span class="char-trait guilt">Опасна</span><span class="char-trait">Предпринимательница</span><span class="char-trait">Харизматичная</span></div><div class="char-card-quote">«Попробуйте наш фирменный пирог. Рецепт — семейная тайна. Ахуху~»</div></div><span class="char-card-stamp">Потенциальная угроза</span></div>
+<div class="char-card reveal"><div class="char-card-header"><span class="char-card-id">Досье №—013</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name">Напстаблук</h3><div class="char-card-role">Призрак</div><div class="char-card-divider"></div><p class="char-card-desc">Меланхоличный, тихий, немного отстранённый — как будто существует на полтона тише, чем остальной мир. Напстаблук не ввязывается в конфликты, не принимает сторон. Он просто... есть. Плавает по улицам города, слушает музыку и иногда плачет. Его слёзы, говорят, содержат чистую магию — но он об этом не знает.</p><div class="char-card-traits"><span class="char-trait magic">Призрак</span><span class="char-trait">Меланхолик</span><span class="char-trait">Тихий</span></div><div class="char-card-quote">«О... извините, что я здесь... Я просто... мимо проплывал...»</div></div></div>
+<div class="char-card char-card-gaster reveal"><div class="char-card-header"><span class="char-card-id">Досье №—[♎︎♋︎⧫︎♋︎ ♏︎❒︎❒︎□︎❒︎]</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name" style="color: #8888aa;">⬥︎📬︎♎︎📬︎ ☝︎♋︎⬧︎⧫︎♏︎❒︎</h3><div class="char-card-role" style="color: #666688;">☟︎□︎●︎●︎□︎⬥︎♏︎♎︎ ❒︎□︎⍓︎♋︎●︎ ⬧︎♍︎♓︎♏︎■︎⧫︎♓︎⬧︎⧫︎</div><div class="char-card-divider"></div><p class="char-card-desc" style="color: #8888aa; letter-spacing: 1px;">✋︎❍︎♋︎♑︎♓︎■︎♏︎ ♋︎ ⬥︎□︎❒︎●︎♎︎ ⬥︎♒︎♏︎❒︎♏︎ ♏︎❖︎♏︎❒︎⍓︎⧫︎♒︎♓︎■︎♑︎ ♓︎⬧︎ ♏︎⌧︎♋︎♍︎⧫︎●︎⍓︎ ♋︎⬧︎ ♓︎⧫︎ ⬧︎♒︎□︎◆︎●︎♎︎ ♌︎♏︎📬︎ ☟︎♏︎ ♍︎❒︎♏︎♋︎⧫︎♏︎♎︎ ⧫︎♒︎♏︎ ⬧︎♏︎♏︎♎︎⬧︎📬︎ ☟︎♏︎ ♐︎♏︎●︎●︎ ♓︎■︎⧫︎□︎ ♒︎♓︎⬧︎ □︎⬥︎■︎ ♍︎❒︎♏︎♋︎⧫︎♓︎□︎■︎📬︎ ☠︎□︎⬥︎ ♒︎♏︎ ⬧︎◻︎♏︎♋︎🙵⬧︎ ♓︎■︎ ♒︎♋︎■︎♎︎⬧︎📬︎</p><div class="char-card-traits"><span class="char-trait" style="border-color: rgba(136,136,170,0.3); color: #8888aa;">☜︎❒︎♋︎⬧︎♏︎♎︎</span><span class="char-trait" style="border-color: rgba(136,136,170,0.3); color: #8888aa;">☞︎❒︎♋︎♑︎❍︎♏︎■︎⧫︎♏︎♎︎</span><span class="char-trait" style="border-color: rgba(136,136,170,0.3); color: #8888aa;">☹︎□︎⬧︎⧫︎</span></div><div class="char-card-quote" style="color: #666688; border-left-color: #444466;">«♎︎♋︎❒︎🙵♏︎❒︎📪︎ ⍓︎♏︎⧫︎ ♎︎♋︎❒︎🙵♏︎❒︎📬︎»</div></div><span class="char-card-stamp" style="color: #8888aa;">♎︎♏︎●︎♏︎⧫︎♏︎♎︎</span></div>
+<div class="char-card reveal" style="border-style: dashed;"><div class="char-card-header"><span class="char-card-id">Коллективная запись</span><div class="char-card-soul monster"></div></div><div class="char-card-body"><h3 class="char-card-name">Жители</h3><div class="char-card-role">Народ монстров</div><div class="char-card-divider"></div><p class="char-card-desc">Ослабленные нехваткой магии, придавленные тенью Вины, которая легла на их защитников и короля — и всё же они продолжают жить. Торгуют на рынках, разговаривают на улицах, смеются за столами в баре Грилби. Их присутствие — доказательство того, что мир всё ещё живой. Что в этой вечной осени ещё теплится что-то, за что стоит бороться.</p><div class="char-card-traits"><span class="char-trait">Обычные жители</span><span class="char-trait magic">Нехватка магии</span><span class="char-trait">Стойкость</span></div></div></div>
+</div></section>
+
+<!-- LOCATIONS -->
+<section class="section" id="locations"><div class="section-header reveal"><span class="section-label">Глава VI</span><h2 class="section-title">Локации</h2><div class="section-divider"></div><p class="section-intro">Карта мира Faulttale. Каждое место хранит свою историю и свою боль.</p></div><div class="locations-grid">
+<div class="location-card reveal"><span class="location-icon">🌳</span><h3 class="location-name">Великое Древо «Ядро»</h3><p class="location-desc">Исполинское дерево в центре города монстров. Его ветви тянутся выше любого здания, а корни пронизывают землю на километры вглубь. Янтарный свет пульсирует в его коре. Всё живое вокруг него увядает, но без него — умрёт.</p></div>
+<div class="location-card reveal"><span class="location-icon">👑</span><h3 class="location-name">Тронный зал Азгора</h3><p class="location-desc">Расположен у самых корней Ядра. Каменный зал, пронизанный корнями дерева, тускло освещённый янтарным светом. Здесь, на троне из тёмного камня, день за днём сидит король, который не может подняться. Воздух тяжёлый. Тишина — почти осязаемая.</p></div>
+<div class="location-card reveal"><span class="location-icon">🏠</span><h3 class="location-name">Дом Ториель и Азриеля</h3><p class="location-desc">Небольшой, но ухоженный дом недалеко от Ядра. Внутри тепло — Ториель следит за этим. На полках — книги, на столе — всегда чай. Снаружи — вечная осень и запах сухих листьев. Здесь Азриель рос, и здесь он впервые подружился с тем, кого называет своим лучшим другом.</p></div>
+<div class="location-card reveal"><span class="location-icon">🏘️</span><h3 class="location-name">Районы города монстров</h3><p class="location-desc">Город раскинулся вокруг Ядра концентрическими кольцами. Ближе к дереву — больше магии, но и больше увядания. Дальше — темнее, холоднее, но зелень ещё жива. Улицы вымощены старым камнем. Фонари мерцают тусклым светом. Жизнь продолжается.</p></div>
+<div class="location-card reveal"><span class="location-icon">🔥</span><h3 class="location-name">Бар Грилби</h3><p class="location-desc">Маленькое заведение, в котором всегда тепло. Грилби стоит за стойкой, его пламя мягко потрескивает. Деревянные столы, приглушённый свет, запах кленового сиропа. Здесь Санс пьёт что-то, чего никто не видит, и молчит. Здесь монстры приходят забыть — хоть ненадолго.</p></div>
+<div class="location-card reveal"><span class="location-icon">📻</span><h3 class="location-name">Студия Меттатона</h3><p class="location-desc">Изолированное помещение где-то в центре города. Стены обшиты звукоизоляцией. Старое оборудование гудит и мигает. Отсюда голос Меттатона разносится по всему городу — через динамики, приёмники, колонки. Он почти никого не впускает внутрь.</p></div>
+<div class="location-card reveal"><span class="location-icon">🏚️</span><h3 class="location-name">Забытые руины</h3><p class="location-desc">Остатки древних построек, оставшихся от времён до войны. Здесь камни помнят эпоху, когда люди и монстры жили вместе. Руины заросли мхом, и сквозь разломы проглядывают бледные магические знаки, которые давно перестали работать.</p></div>
+<div class="location-card reveal"><span class="location-icon">🌿</span><h3 class="location-name">Дальняя топь</h3><p class="location-desc">Болотистая местность на окраине территории монстров. Туман здесь густой и вязкий, а магия — почти неощутима. Немногие решаются забредать сюда. Говорят, в топи можно услышать голоса тех, кого забрала Вина.</p></div>
+<div class="location-card reveal"><span class="location-icon">🏔️</span><h3 class="location-name">Снежные вершины</h3><p class="location-desc">Горный хребет вдалеке от Ядра. Здесь магии почти нет, и снег никогда не тает. Холодный, пустой край — но некоторые монстры предпочитают жить здесь, вдали от тяжести Вины и суеты города.</p></div>
+<div class="location-card reveal"><span class="location-icon">💔</span><h3 class="location-name">Расколотый барьер</h3><p class="location-desc">Магическая стена, созданная силой семи человеческих душ. Когда-то нерушимая — теперь пронизана глубокой трещиной. Место пахнет озоном и старой магией. Здесь мир поверхности встречается с подземельем. Пройти через трещину может только по-настоящему стойкая человеческая душа.</p></div>
+<div class="location-card reveal"><span class="location-icon">⚙️</span><h3 class="location-name">Центральная котельная</h3><p class="location-desc">Массивное сооружение, питающееся остаточной магией Ядра. Обеспечивает город теплом и светом. Альфис проводит здесь часы, поддерживая механизмы и изучая потоки магической энергии.</p></div>
+<div class="location-card reveal"><span class="location-icon">⛏️</span><h3 class="location-name">Подземное поселение людей</h3><p class="location-desc">Глубоко под Барьером люди построили свой мир. Города из камня и металла, освещённые искусственным светом. Они отказались от магии и развивали технологии. Здесь родились и выросли и Чара, и Ева — прежде чем пройти через трещину наверх.</p></div>
+</div></section>
+
+<!-- SOULS -->
+<section class="section souls-section" id="souls"><div class="section-header reveal"><span class="section-label">Глава VII</span><h2 class="section-title">Души</h2><div class="section-divider"></div><p class="section-intro">Два сердца, два пути, две силы, способные изменить судьбу мира.</p></div><div class="souls-container"><div class="soul-card compassion reveal"><span class="soul-icon">♥</span><h3 class="soul-name">Сочувствие</h3><p class="soul-bearer">Носитель: Ева</p><div class="section-divider" style="width: 40px;"></div><p class="soul-desc">Душа, способная вместить чужую боль. На первый взгляд — мягкая, почти хрупкая. На деле — одна из сильнейших в мире. Сочувствие не ломает и не подчиняет. Оно <em>понимает</em>. И в понимании — невероятная сила. Сочувствие может исцелить то, что не поддаётся никакой магии. Может ли оно исцелить Вину?</p></div><div class="soul-card determination reveal"><span class="soul-icon">♥</span><h3 class="soul-name">Решимость</h3><p class="soul-bearer">Носитель: Чара</p><div class="section-divider" style="width: 40px;"></div><p class="soul-desc">Душа, которая отказывается сдаваться. Решимость — это упрямство, возведённое в абсолют. Она позволила Чаре пройти через Барьер, выжить среди монстров и скрывать свою природу. Но Решимость — палка о двух концах. Она может спасти, а может — разрушить. Всё зависит от того, к чему именно решимость направлена.</p></div></div></section>
+
+<!-- QUOTES -->
+<section class="section quotes-section" id="quotes"><div class="section-header reveal"><span class="section-label">Эхо</span><h2 class="section-title">Из Хроник</h2><div class="section-divider"></div></div><div class="quotes-container"><div class="quote-block reveal"><p class="quote-text">«Они победили в войне, но не смогли победить вину.»</p><div class="quote-divider"></div><span class="quote-source">Из предисловия к Королевской хронике</span></div><div class="quote-block reveal"><p class="quote-text">«Ядро дарует жизнь, но забирает мир вокруг.»</p><div class="quote-divider"></div><span class="quote-source">Заметки Альфис на полях исследования</span></div><div class="quote-block reveal"><p class="quote-text">«Не каждый человек приходит с мечом.»</p><div class="quote-divider"></div><span class="quote-source">Неизвестный источник. Предположительно — слова Евы</span></div><div class="quote-block reveal"><p class="quote-text">«Сочувствие может оказаться сильнее решимости.»</p><div class="quote-divider"></div><span class="quote-source">Пророчество, высеченное на камне у корней Ядра</span></div><div class="quote-block reveal"><p class="quote-text">«Прогноз погоды на сегодня! А... Точно...»</p><div class="quote-divider"></div><span class="quote-source">Из вечернего эфира Меттатона</span></div></div></section>
+
+<!-- FOOTER — без кнопки дерева, просто декоративный смайлик -->
+<footer class="footer"><span class="footer-tree">🌳</span><div class="footer-title">Faulttale</div><div class="footer-subtitle">Фанатская альтернативная вселенная</div><div class="footer-divider"></div><p class="footer-note">Faulttale — фанатский проект, созданный из любви к историям о вине, искуплении и хрупкой надежде. Вдохновлён миром Undertale, но является самостоятельной авторской интерпретацией. Все персонажи, сюжетные линии и концепции принадлежат автору AU.</p><div class="footer-divider"></div><p class="footer-quote">«В мире, где всё увядает, самое смелое — продолжать цвести.»</p><div class="footer-author">За авторством <span>FanY</span></div></footer>
+
+<!-- Easter Egg -->
+<div class="easter-egg" id="easterEgg"><div class="easter-egg-popup" id="easterPopup"><strong>ОЙ!!! Вы нашли Артемми!!!</strong><br><br><em>хОй!! аРтЕмМи тут!!! аРтЕмМи тоже хочет в энциклопедию!!! аРтЕмМи очень важный персонаж!!!! пОжАлУйСтА!!!</em><br><br><span style="font-size: 0.6rem; color: var(--text-muted);">🐾 Артемми спряталась где-то в этом мире. Но она всегда рядом.</span></div><div class="easter-egg-char">🐱</div></div>
+
+<!-- Audio Player -->
+<div class="audio-player" id="audioPlayer"><div class="audio-expand-icon" id="audioExpand" title="Открыть радио">📻</div><div class="audio-top-bar"><button class="audio-collapse-btn" id="audioCollapseBtn">Скрыть ✕</button></div><div class="audio-main-row"><button class="audio-btn" id="audioBtn" title="Радио Меттатона">▶</button><div class="audio-info"><span class="audio-label">Радио Меттатона · FM 87.5</span><span class="audio-title" id="audioTitle">Тишина города</span><span class="audio-track-num" id="audioTrackNum">Трек 1 / 6</span></div><div class="audio-wave" id="audioWave"><span></span><span></span><span></span><span></span><span></span></div></div><div class="audio-controls-row"><span class="audio-tagline">«Вечерний эфир для тех, кто ещё не спит»</span></div></div><script>
+function openModal(id){document.getElementById(id).classList.add('active');document.body.style.overflow='hidden';}
+function closeModal(id){document.getElementById(id).classList.remove('active');document.body.style.overflow='';}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',function(e){if(e.target===this){this.classList.remove('active');document.body.style.overflow='';if(this.id==='gasterModal')markGasterUsed();}});});
+let gasterUsed=false;const gasterTrigger=document.getElementById('gasterTrigger');
+gasterTrigger.addEventListener('click',e=>{e.preventDefault();if(!gasterUsed)openModal('gasterModal');});
+function closeGasterModal(){closeModal('gasterModal');markGasterUsed();}
+function markGasterUsed(){gasterUsed=true;gasterTrigger.classList.add('used');gasterTrigger.style.cursor='default';gasterTrigger.title='';}
+
+const pc=document.getElementById('particles-canvas'),pCtx=pc.getContext('2d');let pts=[];
+function rp(){pc.width=innerWidth;pc.height=innerHeight;}rp();addEventListener('resize',rp);
+class P{constructor(){this.reset();}reset(){this.x=Math.random()*pc.width;this.y=Math.random()*pc.height;this.s=Math.random()*2+.5;this.sy=Math.random()*.3-.15;this.sx=Math.random()*.2-.1;this.o=Math.random()*.4+.1;this.ps=Math.random()*.02+.005;this.pp=Math.random()*Math.PI*2;const t=Math.random()>.8;this.r=t?74:196;this.g=t?139:135;this.b=t?140:59;}update(){this.x+=this.sx;this.y+=this.sy;this.pp+=this.ps;this.co=this.o*(Math.sin(this.pp)*.2+.8);if(this.x<0||this.x>pc.width||this.y<0||this.y>pc.height)this.reset();}draw(){pCtx.beginPath();pCtx.arc(this.x,this.y,this.s,0,Math.PI*2);pCtx.fillStyle=`rgba(${this.r},${this.g},${this.b},${this.co})`;pCtx.fill();pCtx.beginPath();pCtx.arc(this.x,this.y,this.s*3,0,Math.PI*2);pCtx.fillStyle=`rgba(${this.r},${this.g},${this.b},${this.co*.1})`;pCtx.fill();}}
+for(let i=0;i<60;i++)pts.push(new P());
+function ap(){pCtx.clearRect(0,0,pc.width,pc.height);pts.forEach(p=>{p.update();p.draw();});requestAnimationFrame(ap);}ap();
+
+const lc=document.getElementById('leaves-canvas'),lCtx=lc.getContext('2d');let lvs=[];
+function rl(){lc.width=innerWidth;lc.height=innerHeight;}rl();addEventListener('resize',rl);
+class L{constructor(){this.reset();this.y=Math.random()*lc.height;}reset(){this.x=Math.random()*lc.width;this.y=-20;this.s=Math.random()*6+3;this.sy=Math.random()*.5+.2;this.sx=Math.random()*.6-.3;this.rot=Math.random()*Math.PI*2;this.rs=(Math.random()-.5)*.02;this.o=Math.random()*.3+.1;this.sp=Math.random()*Math.PI*2;this.ss=Math.random()*.02+.01;this.sa=Math.random()+.5;const c=[{r:139,g:90,b:43},{r:160,g:82,b:45},{r:184,g:115,b:51},{r:120,g:80,b:30},{r:100,g:60,b:25}][Math.floor(Math.random()*5)];this.r=c.r;this.g=c.g;this.b=c.b;}update(){this.y+=this.sy;this.sp+=this.ss;this.x+=this.sx+Math.sin(this.sp)*this.sa*.1;this.rot+=this.rs;if(this.y>lc.height+20)this.reset();}draw(){lCtx.save();lCtx.translate(this.x,this.y);lCtx.rotate(this.rot);lCtx.globalAlpha=this.o;lCtx.fillStyle=`rgb(${this.r},${this.g},${this.b})`;lCtx.beginPath();lCtx.moveTo(0,-this.s);lCtx.quadraticCurveTo(this.s*.8,-this.s*.3,0,this.s);lCtx.quadraticCurveTo(-this.s*.8,-this.s*.3,0,-this.s);lCtx.fill();lCtx.strokeStyle=`rgba(${this.r-20},${this.g-20},${this.b-10},0.3)`;lCtx.lineWidth=0.5;lCtx.beginPath();lCtx.moveTo(0,-this.s*.8);lCtx.lineTo(0,this.s*.8);lCtx.stroke();lCtx.restore();}}
+for(let i=0;i<25;i++)lvs.push(new L());
+function al(){lCtx.clearRect(0,0,lc.width,lc.height);lvs.forEach(l=>{l.update();l.draw();});requestAnimationFrame(al);}al();
+
+const nav=document.getElementById('mainNav'),nt=document.getElementById('navToggle'),mn=document.getElementById('mobileNav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>80));
+nt.addEventListener('click',()=>{nt.classList.toggle('active');mn.classList.toggle('active');document.body.style.overflow=mn.classList.contains('active')?'hidden':'';});
+function closeMobileNav(){nt.classList.remove('active');mn.classList.remove('active');document.body.style.overflow='';}
+
+const ro=new IntersectionObserver(e=>e.forEach(en=>{if(en.isIntersecting)en.target.classList.add('visible');}),{threshold:0.1,rootMargin:'0px 0px -50px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+const ts=document.getElementById('themeSwitch');
+ts.addEventListener('click',()=>{ts.classList.toggle('light-on');document.body.classList.toggle('light-theme');document.documentElement.style.background=getComputedStyle(document.body).getPropertyValue('--bg-primary');});
+
+const audioPlayer=document.getElementById('audioPlayer'),audioBtn=document.getElementById('audioBtn'),audioWave=document.getElementById('audioWave'),audioTitleEl=document.getElementById('audioTitle'),audioTrackNumEl=document.getElementById('audioTrackNum');
+let isPlaying=false,audioContext=null,currentTrackIndex=0,activeNodes=[],masterGain=null,autoTimer=null;
+document.getElementById('audioCollapseBtn').addEventListener('click',()=>audioPlayer.classList.add('collapsed'));
+document.getElementById('audioExpand').addEventListener('click',()=>audioPlayer.classList.remove('collapsed'));
+
+const tracks=[
+{name:'Тишина города',dur:45000,fn:(c,d)=>{const n=[];const o1=c.createOscillator();o1.type='sine';o1.frequency.value=80;const g1=c.createGain();g1.gain.value=.5;o1.connect(g1);g1.connect(d);o1.start();n.push(o1);const o2=c.createOscillator();o2.type='sine';o2.frequency.value=220;const g2=c.createGain();g2.gain.value=.15;o2.connect(g2);g2.connect(d);o2.start();n.push(o2);const o3=c.createOscillator();o3.type='sine';o3.frequency.value=440;const g3=c.createGain();g3.gain.value=.05;o3.connect(g3);g3.connect(d);o3.start();n.push(o3);const l=c.createOscillator();l.type='sine';l.frequency.value=.1;const lg=c.createGain();lg.gain.value=10;l.connect(lg);lg.connect(o1.frequency);l.start();n.push(l);return n;}},
+{name:'Свечение Ядра',dur:50000,fn:(c,d)=>{const n=[];const o1=c.createOscillator();o1.type='sine';o1.frequency.value=130.81;const g1=c.createGain();g1.gain.value=.4;o1.connect(g1);g1.connect(d);o1.start();n.push(o1);const o2=c.createOscillator();o2.type='sine';o2.frequency.value=196;const g2=c.createGain();g2.gain.value=.2;o2.connect(g2);g2.connect(d);o2.start();n.push(o2);const o3=c.createOscillator();o3.type='triangle';o3.frequency.value=261.63;const g3=c.createGain();g3.gain.value=.08;o3.connect(g3);g3.connect(d);o3.start();n.push(o3);const l=c.createOscillator();l.type='sine';l.frequency.value=.05;const lg=c.createGain();lg.gain.value=5;l.connect(lg);lg.connect(o1.frequency);l.start();n.push(l);return n;}},
+{name:'Тени под Барьером',dur:40000,fn:(c,d)=>{const n=[];const o1=c.createOscillator();o1.type='sine';o1.frequency.value=55;const g1=c.createGain();g1.gain.value=.6;o1.connect(g1);g1.connect(d);o1.start();n.push(o1);const o2=c.createOscillator();o2.type='sine';o2.frequency.value=65.41;const g2=c.createGain();g2.gain.value=.3;o2.connect(g2);g2.connect(d);o2.start();n.push(o2);const o3=c.createOscillator();o3.type='sawtooth';o3.frequency.value=311;const g3=c.createGain();g3.gain.value=.02;o3.connect(g3);g3.connect(d);o3.start();n.push(o3);const l=c.createOscillator();l.type='sine';l.frequency.value=.15;const lg=c.createGain();lg.gain.value=8;l.connect(lg);lg.connect(o1.frequency);l.start();n.push(l);return n;}},
+{name:'Осенний ветер',dur:55000,fn:(c,d)=>{const n=[];const o1=c.createOscillator();o1.type='sine';o1.frequency.value=174.61;const g1=c.createGain();g1.gain.value=.25;o1.connect(g1);g1.connect(d);o1.start();n.push(o1);const o2=c.createOscillator();o2.type='sine';o2.frequency.value=293.66;const g2=c.createGain();g2.gain.value=.15;o2.connect(g2);g2.connect(d);o2.start();n.push(o2);const o3=c.createOscillator();o3.type='sine';o3.frequency.value=349.23;const g3=c.createGain();g3.gain.value=.1;o3.connect(g3);g3.connect(d);o3.start();n.push(o3);const l=c.createOscillator();l.type='sine';l.frequency.value=.03;const lg=c.createGain();lg.gain.value=20;l.connect(lg);lg.connect(o1.frequency);l.start();n.push(l);return n;}},
+{name:'Тяжесть Вины',dur:42000,fn:(c,d)=>{const n=[];const o1=c.createOscillator();o1.type='sine';o1.frequency.value=73.42;const g1=c.createGain();g1.gain.value=.5;o1.connect(g1);g1.connect(d);o1.start();n.push(o1);const o2=c.createOscillator();o2.type='sine';o2.frequency.value=77.78;const g2=c.createGain();g2.gain.value=.15;o2.connect(g2);g2.connect(d);o2.start();n.push(o2);const o3=c.createOscillator();o3.type='sine';o3.frequency.value=587.33;const g3=c.createGain();g3.gain.value=.03;o3.connect(g3);g3.connect(d);o3.start();n.push(o3);const l=c.createOscillator();l.type='sine';l.frequency.value=.2;const lg=c.createGain();lg.gain.value=.15;l.connect(lg);lg.connect(g1.gain);l.start();n.push(l);return n;}},
+{name:'Колыбельная для монстров',dur:60000,fn:(c,d)=>{const n=[];const o1=c.createOscillator();o1.type='sine';o1.frequency.value=261.63;const g1=c.createGain();g1.gain.value=.2;o1.connect(g1);g1.connect(d);o1.start();n.push(o1);const o2=c.createOscillator();o2.type='sine';o2.frequency.value=329.63;const g2=c.createGain();g2.gain.value=.15;o2.connect(g2);g2.connect(d);o2.start();n.push(o2);const o3=c.createOscillator();o3.type='sine';o3.frequency.value=392;const g3=c.createGain();g3.gain.value=.12;o3.connect(g3);g3.connect(d);o3.start();n.push(o3);const o4=c.createOscillator();o4.type='sine';o4.frequency.value=130.81;const g4=c.createGain();g4.gain.value=.3;o4.connect(g4);g4.connect(d);o4.start();n.push(o4);const l=c.createOscillator();l.type='sine';l.frequency.value=.04;const lg=c.createGain();lg.gain.value=3;l.connect(lg);lg.connect(o1.frequency);l.start();n.push(l);return n;}}
+];
+
+function updateUI(){audioTitleEl.textContent=tracks[currentTrackIndex].name;audioTrackNumEl.textContent=`Трек ${currentTrackIndex+1} / ${tracks.length}`;}
+function stopTrack(){activeNodes.forEach(n=>{try{n.stop();}catch(e){}});activeNodes=[];if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}}
+function playTrack(i){if(!audioContext){audioContext=new(window.AudioContext||window.webkitAudioContext)();masterGain=audioContext.createGain();masterGain.gain.value=.03;masterGain.connect(audioContext.destination);}stopTrack();currentTrackIndex=i;updateUI();audioContext.resume();activeNodes=tracks[i].fn(audioContext,masterGain);autoTimer=setTimeout(()=>{if(isPlaying)playTrack((currentTrackIndex+1)%tracks.length);},tracks[i].dur);}
+audioBtn.addEventListener('click',()=>{isPlaying=!isPlaying;if(isPlaying){audioBtn.textContent='⏸';audioWave.classList.add('playing');playTrack(currentTrackIndex);}else{audioBtn.textContent='▶';audioWave.classList.remove('playing');stopTrack();}});
+updateUI();
+
+const ee=document.getElementById('easterEgg'),ep=document.getElementById('easterPopup');let ev=false;
+addEventListener('scroll',()=>{if(scrollY/(document.body.scrollHeight-innerHeight)>.7&&!ev){ev=true;ee.classList.add('visible');}});
+ee.addEventListener('click',()=>ep.classList.toggle('show'));
+document.addEventListener('click',e=>{if(!ee.contains(e.target))ep.classList.remove('show');});
+
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',function(e){e.preventDefault();const t=document.querySelector(this.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});}));
+addEventListener('scroll',()=>{const h=document.querySelector('.hero-glow');if(h)h.style.transform=`translateX(-50%) translateY(${scrollY*.15}px)`;});
+</script>
+</body>
+</html>
